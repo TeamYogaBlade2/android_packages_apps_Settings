@@ -1784,6 +1784,14 @@ public class DevelopmentSettings extends RestrictedSettingsFragment
     private void updateUsbConfigurationValues() {
         if (mUsbConfiguration != null) {
             UsbManager manager = (UsbManager) getSystemService(Context.USB_SERVICE);
+            /* B8000: the legacy ACM USB gadget does not register the 'usb'
+             * system service, so UsbManager is null here.  Hide the USB
+             * configuration preference instead of crashing the whole
+             * Developer options screen. */
+            if (manager == null) {
+                mUsbConfiguration.setVisible(false);
+                return;
+            }
 
             String[] values = getResources().getStringArray(R.array.usb_configuration_values);
             String[] titles = getResources().getStringArray(R.array.usb_configuration_titles);
